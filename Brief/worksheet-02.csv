@@ -1,13 +1,7 @@
 ﻿Route and method,Request,Success response,Validation,Error response
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
+GET /health,None,"200 OK: {""status"": ""ok"", ""service"": ""studyswap-api""}",None,"500 Internal Server Error: {""detail"": ""Database unavailable""}"
+GET /sessions,"Optional query: ?subject=Backend&q=FastAPI","200 OK: [{""id"": 1, ""title"": ""FastAPI & SQLite Basics"", ""subject"": ""Backend"", ""mentor_name"": ""Arjun K"", ""session_time"": ""2026-12-18 16:00"", ""location"": ""Lab 204"", ""capacity"": 4, ""booked_count"": 0, ""seats_left"": 4}]",Query strings trimmed if provided,"500 Internal Server Error: {""detail"": ""Failed to fetch sessions""}"
+GET /sessions/{session_id},"Path param: session_id (int > 0)","200 OK: {""id"": 1, ""title"": ""FastAPI & SQLite Basics"", ""capacity"": 4, ""booked_count"": 0, ""seats_left"": 4}","session_id must be a positive integer and exist in sessions table","404 Not Found: {""detail"": ""Session not found""}; 422 Unprocessable Entity (invalid or <= 0 ID)"
+POST /bookings,"JSON body: {""session_id"": 5, ""student_name"": ""Ananya"", ""student_email"": ""ananya@college.edu""}","201 Created: {""id"": 1, ""session_id"": 5, ""student_name"": ""Ananya"", ""student_email"": ""ananya@college.edu"", ""created_at"": ""2026-12-15 09:16:00""}","session_id > 0 and must exist; student_name min 2 non-space chars; valid email format; no duplicate (session_id + student_email); booked_count < capacity","422 Unprocessable Entity (invalid name/email/session_id); 404 Not Found: {""detail"": ""Session not found""}; 409 Conflict: {""detail"": ""Duplicate booking...""} or {""detail"": ""Session capacity is full""}"
+GET /bookings,"Optional query: ?student_email=ananya@college.edu&session_id=5","200 OK: [{""id"": 1, ""session_id"": 5, ""session_title"": ""1-on-1 Debugging Sprint"", ""student_name"": ""Ananya"", ""student_email"": ""ananya@college.edu""}]",Email trimmed/lowercased; session_id > 0 if provided,"422 Unprocessable Entity (invalid session_id)"
+DELETE /bookings/{booking_id},"Path param: booking_id (int > 0)","200 OK: {""message"": ""Booking cancelled"", ""booking_id"": 1}","booking_id must be > 0 and exist in bookings table","404 Not Found: {""detail"": ""Booking not found""}; 422 Unprocessable Entity (invalid ID)"

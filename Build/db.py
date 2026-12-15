@@ -3,50 +3,58 @@ from pathlib import Path
 
 DB_PATH = Path(__file__).parent / "studyswap.db"
 
-SEED_SESSIONS = [
-    ("S1", "Algebra", "Day 8 16:00 IST", 3),
-    ("S2", "Resume review", "Day 9 17:00 IST", 2),
-    ("S3", "Python", "Day 10 16:00 IST", 4),
-]
 
-def get_conn():
+def get_connection() -> sqlite3.Connection:
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON;")
     return conn
 
-def init_db():
-    with get_conn() as conn:
-        conn.execute("""
+
+def init_db() -> None:
+    conn = get_connection()
+    try:
+        conn.executescript(
+            """
             CREATE TABLE IF NOT EXISTS sessions (
-                id TEXT PRIMARY KEY,
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
                 title TEXT NOT NULL,
-                start TEXT NOT NULL,
-                capacity INTEGER NOT NULL
-            )
-        """)
-        conn.execute("""
+                subject TEXT NOT NULL,
+                mentor_name TEXT NOT NULL,
+                session_time TEXT NOT NULL,
+                location TEXT NOT NULL,
+                capacity INTEGER NOT NULL CHECK (capacity > 0),
+                created_at TEXT DEFAULT CURRENT_TIMESTAMP
+            );
+
             CREATE TABLE IF NOT EXISTS bookings (
-                id TEXT PRIMARY KEY,
-                sessionId TEXT NOT NULL,
-                alias TEXT NOT NULL,
-                status TEXT NOT NULL DEFAULT 'active',
-                createdAt TEXT NOT NULL,
-                FOREIGN KEY (sessionId) REFERENCES sessions(id)
-            )
-        """)
-        # Seed sessions if empty
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                session_id INTEGER NOT NULL,
+                student_name TEXT NOT NULL,
+                student_email TEXT NOT NULL,
+                created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (session_id) REFERENCES sessions(id) ON DELETE CASCADE,
+                UNIQUE (session_id, student_email)
+            );
+            """
+        )
+
         count = conn.execute("SELECT COUNT(*) FROM sessions").fetchone()[0]
         if count == 0:
+            seed_sessions = [
+                ("FastAPI & SQLite Basics", "Backend", "Arjun K", "2026-12-18 16:00", "Lab 204", 4),
+                ("SQL Joins & Indexing Clinic", "Database", "Divya R", "2026-12-19 11:00", "Library Room B", 3),
+                ("Git & GitHub Workflow", "Tools", "Karthik S", "2026-12-19 15:30", "Seminar Hall 1", 5),
+                ("JavaScript Fetch & DOM", "Frontend", "Priya M", "2026-12-20 10:00", "Lab 102", 2),
+                ("1-on-1 Debugging Sprint", "Python", "Vikram N", "2026-12-20 14:00", "Study Pod 3", 1),
+            ]
             conn.executemany(
-                "INSERT INTO sessions (id, title, start, capacity) VALUES (?, ?, ?, ?)",
-                SEED_SESSIONS,
+                """
+                INSERT INTO sessions (title, subject, mentor_name, session_time, location, capacity)
+                VALUES (?, ?, ?, ?, ?, ?)
+                """,
+                seed_sessions,
             )
-
-def reset_db():
-    with get_conn() as conn:
-        conn.execute("DELETE FROM bookings")
-        conn.execute("DELETE FROM sessions")
-        conn.executemany(
-            "INSERT INTO sessions (id, title, start, capacity) VALUES (?, ?, ?, ?)",
-            SEED_SESSIONS,
-        )
+        conn.commit()
+    finally:
+        conn.close()

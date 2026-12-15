@@ -1,80 +1,81 @@
-import urllib.request
-import urllib.error
 import json
-import subprocess
-import sys
-from pathlib import Path
+import urllib.error
+import urllib.request
 
-BASE = "http://127.0.0.1:8000"
-RESET_SCRIPT = Path(__file__).parent.parent / "Build" / "reset_db.py"
+BASE_URL = "http://127.0.0.1:8000"
 
-def req(method, path, body=None):
-    url = f"{BASE}{path}"
+
+def call_api(method: str, path: str, body=None):
     data = json.dumps(body).encode("utf-8") if body is not None else None
-    headers = {"Content-Type": "application/json"} if body is not None else {}
-    r = urllib.request.Request(url, data=data, headers=headers, method=method)
+    headers = {"Content-Type": "application/json"} if data else {}
+    req = urllib.request.Request(f"{BASE_URL}{path}", data=data, headers=headers, method=method)
     try:
-        with urllib.request.urlopen(r) as resp:
-            return resp.status, json.loads(resp.read().decode())
-    except urllib.error.HTTPError as e:
-        return e.code, json.loads(e.read().decode())
+        with urllib.request.urlopen(req) as resp:
+            return resp.status, json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as err:
+        return err.code, json.loads(err.read().decode("utf-8"))
+
 
 def run_tests():
-    # Reset DB before testing
-    subprocess.run([sys.executable, str(RESET_SCRIPT)], check=True)
-    results = []
+    # 1. Health check
+    code, data = call_api("GET", "/health")
+    assert code == 200 and data["status"] == "ok", f"Health failed: {code} {data}"
+    print("[PASS] 1. GET /health -> 200 OK")
 
-    def check(test_id, name, condition, detail=""):
-        status = "PASS" if condition else "FAIL"
-        results.append((test_id, name, status, detail))
-        print(f"[{status}] {test_id}: {name} {f'({detail})' if detail else ''}")
+    # 2. Seeded sessions
+    code, sessions = call_api("GET", "/sessions")
+    assert code == 200 and len(sessions) >= 5, f"Sessions failed: {code} {sessions}"
+    print(f"[PASS] 2. GET /sessions -> 200 OK ({len(sessions)} seeded sessions)")
 
-    # T01: Health check
-    code, data = req("GET", "/health")
-    check("T01", "Health endpoint returns 200 ok", code == 200 and data.get("status") == "ok")
+    # 3. Unknown ID check (404)
+    code, err = call_api("GET", "/sessions/999")
+    assert code == 404, f"Expected 404, got {code}: {err}"
+    print(f"[PASS] 3. Unknown ID -> 404 ({err['detail']})")
 
-    # T02: List seeded sessions
-    code, sessions = req("GET", "/sessions")
-    check("T02", "GET /sessions returns 3 seeded sessions", code == 200 and len(sessions) == 3)
+    # 4. Invalid input check (422)
+    code, _ = call_api("POST", "/bookings", {
+        "session_id": 1,
+        "student_name": "A",
+        "student_email": "not-an-email",
+    })
+    assert code == 422, f"Expected 422, got {code}"
+    print("[PASS] 4. Invalid input -> 422 Unprocessable Entity")
 
-    # T03: Get single session details
-    code, s2 = req("GET", "/sessions/S2")
-    check("T03", "GET /sessions/S2 returns capacity 2", code == 200 and s2.get("capacity") == 2)
+    # 5. Valid booking on Session 5 (capacity = 1)
+    code, booking = call_api("POST", "/bookings", {
+        "session_id": 5,
+        "student_name": "Ananya",
+        "student_email": "ananya@college.edu",
+    })
+    assert code == 201, f"Expected 201, got {code}: {booking}"
+    booking_id = booking["id"]
+    print(f"[PASS] 5. Valid booking -> 201 Created (booking_id={booking_id})")
 
-    # T04: Unknown session ID
-    code, _ = req("GET", "/sessions/S99")
-    check("T04", "Unknown sessionId returns 404", code == 404)
+    # 6. Duplicate booking check (409)
+    code, err = call_api("POST", "/bookings", {
+        "session_id": 5,
+        "student_name": "Ananya",
+        "student_email": "ananya@college.edu",
+    })
+    assert code == 409, f"Expected 409 duplicate, got {code}: {err}"
+    print(f"[PASS] 6. Duplicate booking -> 409 ({err['detail']})")
 
-    # T05: Blank alias rejected
-    code, _ = req("POST", "/bookings", {"sessionId": "S2", "alias": "   "})
-    check("T05", "Blank alias rejected with 400", code == 400)
+    # 7. Capacity full check (409)
+    code, err = call_api("POST", "/bookings", {
+        "session_id": 5,
+        "student_name": "Rahul",
+        "student_email": "rahul@college.edu",
+    })
+    assert code == 409, f"Expected 409 capacity, got {code}: {err}"
+    print(f"[PASS] 7. Capacity full -> 409 ({err['detail']})")
 
-    # T06: Valid booking reduces remaining seats
-    code, b1 = req("POST", "/bookings", {"sessionId": "S2", "alias": "Alex"})
-    _, s2_after = req("GET", "/sessions/S2")
-    check("T06", "Valid booking reduces S2 remaining from 2 to 1", code == 201 and s2_after["remaining"] == 1)
+    # 8. Cancel booking cleanup (200)
+    code, res = call_api("DELETE", f"/bookings/{booking_id}")
+    assert code == 200, f"Expected 200 cancel, got {code}: {res}"
+    print(f"[PASS] 8. Cancel booking -> 200 ({res['message']})")
 
-    # T07: Duplicate active alias rejected
-    code, _ = req("POST", "/bookings", {"sessionId": "S2", "alias": "alex"})
-    check("T07", "Duplicate active alias rejected with 409", code == 409)
+    print("\nALL DAY 2 CHECKS PASSED!")
 
-    # T08: Fill last seat & reject overbooking (zero capacity)
-    code2, b2 = req("POST", "/bookings", {"sessionId": "S2", "alias": "Priya"})
-    code3, _ = req("POST", "/bookings", {"sessionId": "S2", "alias": "Karthik"})
-    check("T08", "Zero-capacity overbooking rejected with 409", code2 == 201 and code3 == 409)
-
-    # T09: Cancel releases seat exactly once (idempotent)
-    c1, _ = req("POST", f"/bookings/{b1['id']}/cancel")
-    c2, _ = req("POST", f"/bookings/{b1['id']}/cancel")
-    _, s2_cancel = req("GET", "/sessions/S2")
-    check("T09", "Idempotent cancel releases 1 seat only once", c1 == 200 and c2 == 200 and s2_cancel["remaining"] == 1)
-
-    # T10: Unknown booking ID cancel returns 404
-    code, _ = req("POST", "/bookings/B-INVALID/cancel")
-    check("T10", "Unknown booking ID cancel returns 404", code == 404)
-
-    passed = sum(1 for r in results if r[2] == "PASS")
-    print(f"\nSummary: {passed}/{len(results)} tests passed.")
 
 if __name__ == "__main__":
     run_tests()

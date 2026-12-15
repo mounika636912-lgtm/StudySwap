@@ -1,16 +1,9 @@
 ﻿Requirement or test ID,Given or starting state,Action,Expected result,Actual result,Evidence file,Pass fail or not run,Next action
-,,,,,,,
-,,,,,,,
-,,,,,,,
-,,,,,,,
-,,,,,,,
-,,,,,,,
-,,,,,,,
-,,,,,,,
-,,,,,,,
-,,,,,,,
-,,,,,,,
-,,,,,,,
-,,,,,,,
-,,,,,,,
-,,,,,,,
+CP1-01,Backend server running on port 8000,Send GET /health and open frontend page,200 OK JSON status ok and frontend shows Connected,200 OK returned and frontend displayed Connected,Test/health-check.png.jpeg,Pass,None
+CP2-01,Fresh SQLite DB initialized via Build/db.py,Send GET /sessions,200 OK with 5 seeded study sessions and seats_left counts,200 OK returned with 5 seeded sessions,Test/day2-api-tests.png; Test/api-examples.md,Pass,None
+CP2-02,Sessions table seeded with IDs 1 to 5,Send GET /sessions/999 (unknown ID),404 Not Found with Session not found error,404 Not Found returned with Session not found,Test/day2-api-tests.png; Test/api-examples.md,Pass,None
+CP2-03,Booking endpoint active with Pydantic validation,Send POST /bookings with short name and invalid email,422 Unprocessable Entity validation error,422 Unprocessable Entity returned,Test/day2-api-tests.png; Test/api-examples.md,Pass,None
+CP2-04,Session 5 has capacity 1 and 0 bookings,Send POST /bookings for Session 5 with valid student details,201 Created and booking persisted in SQLite,201 Created returned with booking ID,Test/day2-api-tests.png; Test/api-examples.md,Pass,None
+CP2-05,Ananya already booked Session 5,Repeat POST /bookings for Session 5 with same email,409 Conflict blocking duplicate booking,409 Conflict returned with duplicate booking message,Test/day2-api-tests.png; Test/api-examples.md,Pass,None
+CP2-06,Session 5 capacity 1 is full,Send POST /bookings for Session 5 with another student email,409 Conflict blocking booking due to full capacity,409 Conflict returned with Session capacity is full,Test/day2-api-tests.png; Test/api-examples.md,Pass,None
+CP2-07,Booking exists for Session 5,Send DELETE /bookings/{id} to cancel booking,200 OK and booking removed from SQLite,200 OK returned with Booking cancelled message,Test/day2-api-tests.png; Test/api-examples.md,Pass,Proceed to Checkpoint 3 UI integration
