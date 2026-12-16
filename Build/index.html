@@ -7,19 +7,152 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <main class="container">
-    <header class="header">
-      <h1>StudySwap</h1>
-      <p class="subtitle">Local peer-to-peer study session booking portal</p>
-    </header>
-
-    <section class="card">
-      <h2>System Health Check</h2>
-      <div id="status-box" class="status-box loading">
-        Checking backend connection...
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div>
+        <h1>StudySwap</h1>
+        <p class="subtitle">Browse, book, and manage peer study sessions</p>
       </div>
-      <p id="session-summary" class="summary"></p>
-      <button id="refresh-btn" class="btn">Recheck API</button>
+      <div class="api-pill-wrap">
+        <span id="api-status" class="pill pill-loading" aria-live="polite">Checking API...</span>
+        <button id="refresh-all-btn" class="btn btn-secondary" type="button">Refresh</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-layout">
+    <!-- Global feedback banner (Success / Error) -->
+    <div id="feedback-banner" class="banner hidden" role="alert" aria-live="assertive"></div>
+
+    <!-- Browse Sessions Section -->
+    <section class="panel" aria-labelledby="sessions-heading">
+      <div class="panel-header">
+        <div>
+          <h2 id="sessions-heading">Available Study Sessions</h2>
+          <p class="muted" id="session-count-text">Loading sessions...</p>
+        </div>
+
+        <form id="filter-form" class="filter-bar">
+          <input
+            type="text"
+            id="search-input"
+            placeholder="Search title or mentor..."
+            aria-label="Search sessions by title or mentor"
+          />
+          <select id="subject-filter" aria-label="Filter by subject">
+            <option value="">All Subjects</option>
+          </select>
+          <button type="submit" class="btn btn-primary">Filter</button>
+          <button type="button" id="clear-filter-btn" class="btn btn-ghost">Reset</button>
+        </form>
+      </div>
+
+      <!-- Loading State -->
+      <div id="sessions-loading" class="state-box hidden">
+        <div class="spinner" aria-hidden="true"></div>
+        <p>Loading study sessions from server...</p>
+      </div>
+
+      <!-- Error State -->
+      <div id="sessions-error" class="state-box state-error hidden" role="alert">
+        <p id="sessions-error-msg">Unable to load sessions.</p>
+        <button type="button" id="retry-sessions-btn" class="btn btn-secondary">Retry</button>
+      </div>
+
+      <!-- Empty State -->
+      <div id="sessions-empty" class="state-box hidden">
+        <p>No study sessions found matching your search.</p>
+        <button type="button" id="reset-empty-btn" class="btn btn-secondary">Show All Sessions</button>
+      </div>
+
+      <!-- Sessions Grid -->
+      <div id="sessions-grid" class="sessions-grid"></div>
+    </section>
+
+    <!-- Booking Form Panel (shown when user clicks Book Seat) -->
+    <section id="booking-panel" class="panel booking-panel hidden" aria-labelledby="booking-form-heading">
+      <div class="panel-header">
+        <div>
+          <h2 id="booking-form-heading">Book a Seat</h2>
+          <p id="selected-session-info" class="muted"></p>
+        </div>
+        <button type="button" id="close-booking-btn" class="btn btn-ghost">Close</button>
+      </div>
+
+      <form id="booking-form" class="booking-form" novalidate>
+        <input type="hidden" id="booking-session-id" />
+
+        <div class="form-row">
+          <div class="field">
+            <label for="student-name">Student Name</label>
+            <input
+              type="text"
+              id="student-name"
+              placeholder="e.g., Ramana Kumar"
+              required
+              minlength="2"
+            />
+          </div>
+
+          <div class="field">
+            <label for="student-email">Student Email</label>
+            <input
+              type="email"
+              id="student-email"
+              placeholder="e.g., ramana@tnau.ac.in"
+              required
+            />
+          </div>
+        </div>
+
+        <div id="booking-form-error" class="inline-error hidden" role="alert"></div>
+
+        <div class="form-actions">
+          <button type="submit" id="confirm-booking-btn" class="btn btn-primary">Confirm Booking</button>
+          <button type="button" id="cancel-form-btn" class="btn btn-secondary">Cancel</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Active Bookings Section -->
+    <section class="panel" aria-labelledby="bookings-heading">
+      <div class="panel-header">
+        <div>
+          <h2 id="bookings-heading">Active Bookings</h2>
+          <p class="muted" id="booking-count-text">Loading bookings...</p>
+        </div>
+
+        <form id="booking-filter-form" class="filter-bar">
+          <input
+            type="email"
+            id="booking-email-filter"
+            placeholder="Filter by student email..."
+            aria-label="Filter bookings by email"
+          />
+          <button type="submit" class="btn btn-secondary">Lookup</button>
+          <button type="button" id="clear-booking-filter-btn" class="btn btn-ghost">Show All</button>
+        </form>
+      </div>
+
+      <!-- Loading State -->
+      <div id="bookings-loading" class="state-box hidden">
+        <div class="spinner" aria-hidden="true"></div>
+        <p>Loading bookings...</p>
+      </div>
+
+      <!-- Error State -->
+      <div id="bookings-error" class="state-box state-error hidden" role="alert">
+        <p id="bookings-error-msg">Unable to load bookings.</p>
+        <button type="button" id="retry-bookings-btn" class="btn btn-secondary">Retry</button>
+      </div>
+
+      <!-- Empty State -->
+      <div id="bookings-empty" class="state-box hidden">
+        <p>No active bookings yet. Book a study session above to see it here.</p>
+      </div>
+
+      <!-- Bookings List -->
+      <div id="bookings-list" class="bookings-list"></div>
     </section>
   </main>
 
