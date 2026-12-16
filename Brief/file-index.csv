@@ -1,11 +1,14 @@
 ﻿File or URL,Purpose,Open or run steps,Version,Access checked
 Build/db.py,SQLite schema creation and seeded sessions,Imported automatically when running main.py,v0.2,Yes
 Build/main.py,FastAPI routes validation and booking persistence,cd Build && py -m uvicorn main:app --reload,v0.2,Yes
-Build/index.html,Frontend starter page for API health check,Open Build/index.html in browser while server runs,v0.1,Yes
-Build/style.css,Light-themed styles for StudySwap frontend,Loaded automatically by Build/index.html,v0.1,Yes
+Build/index.html,Full StudySwap UI for browse book cancel and UI states,cd Build && py -m http.server 5500 then open http://127.0.0.1:5500,v0.3,Yes
+Build/style.css,Light-themed responsive styles and loading/empty/error state styles,Loaded automatically by Build/index.html,v0.3,Yes
+Build/app.js,Frontend fetch logic connecting browse book cancel and error handling to FastAPI,Loaded automatically by Build/index.html,v0.3,Yes
 Brief/worksheet-02.csv,API contract with routes validation and errors,Open in VS Code or Excel,v0.2,Yes
+Brief/worksheet-03.csv,Checkpoint 3 core user journey UI state and API mapping,Open in VS Code or Excel,v0.3,Yes
 Test/test_api.py,Automated Day 2 API and quality check tests,py Test/test_api.py (with uvicorn running),v0.2,Yes
 Test/api-examples.md,Sample API request and response payloads,Open in VS Code Markdown preview,v0.2,Yes
 Test/health-check.png.jpeg,Day 1 health check screenshot proof,Open image file in Test folder,v0.1,Yes
 Test/day2-api-tests.png,Day 2 API quality check terminal proof,Open image file in Test folder,v0.2,Yes
-Brief/evidence-log.csv,Test and checkpoint verification log,Open in VS Code or Excel,v0.2,Yes
+Test/day6-ui-journey.png,Day 6 live UI browse book and capacity update screenshot proof,Open image file in Test folder,v0.3,Yes
+Brief/evidence-log.csv,Test and checkpoint verification log,Open in VS Code or Excel,v0.3,Yes
