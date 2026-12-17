@@ -1,13 +1,10 @@
 ﻿Setup step,Command or file,Expected output,Troubleshooting
-,,,
-,,,
-,,,
-,,,
-,,,
-,,,
-,,,
-,,,
-,,,
-,,,
-,,,
-,,,
+1. Open backend folder in terminal,cd Build,PowerShell prompt ends with \StudySwap\Build,Confirm you are inside StudySwap before running cd Build
+2. Start FastAPI backend server,py -m uvicorn main:app --reload,Uvicorn running on http://127.0.0.1:8000 and Application startup complete,On Windows use py instead of python if python is not found; press Ctrl+C if port 8000 is already busy
+3. Verify backend health check,Open http://127.0.0.1:8000/health in browser,HTTP 200 JSON status ok,Opening root http://127.0.0.1:8000/ returns {""detail"":""Not Found""}; open /health or /docs instead
+4. Open interactive API docs,Open http://127.0.0.1:8000/docs in browser,StudySwap API - Swagger UI listing /health /sessions and /bookings endpoints,Click Try it out before Execute (otherwise static sample ""string"" shows); clear subject and q filters to list all sessions
+5. Start frontend server (second terminal),cd Build && py -m http.server 5500 then open http://127.0.0.1:5500,StudySwap UI loads 5 study sessions with API Connected badge,If badge shows API Offline confirm uvicorn is running on port 8000 and click Retry
+6. Run automated API checks,py Test/test_api.py,All scripted Day 2 API assertions pass in terminal,Keep uvicorn running on port 8000 in another terminal before executing the script
+7. Verify SQLite persistence across restart,Press Ctrl+C in uvicorn terminal then re-run py -m uvicorn main:app --reload and refresh /docs,GET /bookings returns previously created bookings with HTTP 200,Leave session_id query box empty in GET /bookings to see all persisted rows
+8. Clean up test data or inspect reset script,DELETE /bookings/8 in /docs or inspect Build/reset_db.py,Dummy test booking id 8 removed and Session 5 restored to 1 seat left,Review reset_db.py before running so needed data is not accidentally cleared
+9. Save and review Day 8 CSV logs,Brief/worksheet-04.csv; worksheet-05.csv; worksheet-06.csv; evidence-log.csv; file-index.csv,All CSV files saved with consistent headers and no unsaved dot in VS Code,Edit Brief/worksheet-04.csv (not a duplicate root-level copy) and press Ctrl+S after changes

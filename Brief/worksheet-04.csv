@@ -1,13 +1,11 @@
 ﻿Test ID,Setup,Action,Expected,Actual and evidence
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
+T01,"Server running on http://127.0.0.1:8000; Swagger UI /docs open","Send GET /sessions with empty subject and q filters","HTTP 200 with JSON list of sessions and seat counts","PASS: HTTP 200 returned 5 sessions (id 1: cap 4/booked 1/left 3; id 2: cap 3/left 3; id 3: cap 5/left 5; id 4: cap 2/left 2; id 5: cap 1/left 1). Note: differs from starter-brief S1-S3 mock data."
+T02,"Session 5 (id: 5, capacity: 1, booked_count: 0, seats_left: 1); Swagger UI /docs open","POST /bookings with {""session_id"":5,""student_name"":""Test User 1"",""student_email"":""test1@example.com""}","HTTP 201 Created with new booking record; Session 5 seats_left becomes 0","PASS: HTTP 201 returned booking id 8, session_id 5, created_at 2026-12-17 04:21:36. Response header shows access-control-allow-origin: * (note for security review)."
+T03,"Session 5 is full (id: 5, capacity: 1, booked via id 8; seats_left: 0); Swagger UI /docs open","POST /bookings with {""session_id"":5,""student_name"":""Test User 2"",""student_email"":""test2@example.com""}","HTTP 409 Conflict (or 400) rejecting overbooking with clear error message","PASS: HTTP 409 Conflict returned {""detail"":""Session capacity is full""} at 2026-12-17 04:23:17 GMT. Note: 409 status is marked Undocumented in Swagger UI /docs."
+T04,"Session 4 (id: 4, seats_left: 2); Swagger UI /docs open","POST /bookings with {""session_id"":4,""student_name"":""   "",""student_email"":""not-an-email""}","HTTP 422 (or 400) server-side validation error rejecting whitespace name and invalid email","PASS: HTTP 422 Unprocessable Content at 2026-12-17 04:25:13 GMT with 2 value_error details: student_name must have at least 2 non-space characters; student_email must be a valid email address."
+T05,"Database has 5 sessions (id 1 to 5); Swagger UI /docs open","POST /bookings with {""session_id"":999,""student_name"":""Boundary Test"",""student_email"":""boundary@example.com""}","HTTP 404 Not Found (or 400/422) rejecting non-existent session_id without crashing","PASS: HTTP 404 Not Found returned {""detail"":""Session not found""} at 2026-12-17 04:28:15 GMT. Note: 404 status is marked Undocumented in Swagger UI /docs."
+T06,"Session 4 (id: 4, capacity: 2, seats_left: 2) booked once via POST /bookings with dup@example.com; Swagger UI /docs open","Resubmit identical POST /bookings with {""session_id"":4,""student_name"":""Dup Test"",""student_email"":""dup@example.com""}","HTTP 409 Conflict (or 400) rejecting duplicate booking for the same session and email","PASS: 2nd request returned HTTP 409 Conflict {""detail"":""Duplicate booking: this email has already booked this session""} at 2026-12-17 04:36:02 GMT. Note: 409 status is marked Undocumented in Swagger UI /docs."
+T07,"Bookings id 8 (session 5) and id 9 (session 4) created before restart; server stopped with Ctrl+C and restarted via py -m uvicorn main:app --reload","Refresh Swagger UI /docs and run GET /bookings with empty session_id filter","HTTP 200 listing bookings created before server restart (SQLite persistence)","PASS: HTTP 200 returned persisted bookings id 9 (session_id 4, dup@example.com, created_at 2026-12-17 04:35:49), id 8 (session_id 5, test1@example.com, created_at 2026-12-17 04:21:36), and pre-existing id 6 (session_id 1). Note: endpoint returns student names and emails without authentication (security review finding)."
+T08,"Booking id 9 exists on session 4 (dup@example.com, persisted after restart); Swagger UI /docs open","DELETE /bookings/9 via Swagger UI /docs","HTTP 200 (or 204) cancelling booking id 9 with confirmation message","PASS: HTTP 200 returned {""message"":""Booking cancelled"",""booking_id"":9} at 2026-12-17 10:18:13 GMT. Response header includes access-control-allow-origin: *."
+T09,"Booking id 9 was already cancelled in T08 (no longer exists); Swagger UI /docs open","Resubmit DELETE /bookings/9 via Swagger UI /docs","HTTP 404 Not Found rejecting duplicate cancel without crashing","PASS: HTTP 404 Not Found returned {""detail"":""Booking not found""} at 2026-12-17 10:20:07 GMT. Note: 404 status is marked Undocumented in Swagger UI /docs."
+T10,"Booking id 9 on session 4 was cancelled in T08 and confirmed deleted in T09; Swagger UI /docs open","GET /sessions/4 via Swagger UI /docs","HTTP 200 showing capacity 2, booked_count 0, and seats_left 2 (seat released)","PASS: HTTP 200 returned session id 4 (JavaScript Fetch & DOM, Priya M, 2026-12-20 10:00, Lab 102) with capacity 2, booked_count 0, seats_left 2 at 2026-12-17 10:27:37 GMT."

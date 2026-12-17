@@ -11,4 +11,11 @@ Test/api-examples.md,Sample API request and response payloads,Open in VS Code Ma
 Test/health-check.png.jpeg,Day 1 health check screenshot proof,Open image file in Test folder,v0.1,Yes
 Test/day2-api-tests.png,Day 2 API quality check terminal proof,Open image file in Test folder,v0.2,Yes
 Test/day6-ui-journey.png,Day 6 live UI browse book and capacity update screenshot proof,Open image file in Test folder,v0.3,Yes
-Brief/evidence-log.csv,Test and checkpoint verification log,Open in VS Code or Excel,v0.3,Yes
+Brief/evidence-log.csv,Test and checkpoint verification log,Open in VS Code or Excel,v0.4,Yes
+Brief/worksheet-04.csv,Day 8 edge-case and API robustness test results (T01-T10),Open in VS Code or Excel,v0.4,Yes
+Brief/worksheet-05.csv,Day 8 bug security documentation and housekeeping log (BUG-01 to BUG-07),Open in VS Code or Excel,v0.4,Yes
+Brief/worksheet-06.csv,Setup run and troubleshooting guide for local backend frontend and testing,Open in VS Code or Excel,v0.4,Yes
+Brief/file-index.csv,Master index of project files URLs run commands and versions,Open in VS Code or Excel,v0.4,Yes
+Build/reset_db.py,Database reset helper script in Build folder,Inspect before running: cd Build && py reset_db.py,v0.4,No
+http://127.0.0.1:8000/docs,FastAPI interactive Swagger UI for testing all endpoints,Start uvicorn in Build then open URL in browser,v0.4,Yes
+http://127.0.0.1:8000/health,Backend health check JSON endpoint,Start uvicorn in Build then open URL in browser,v0.4,Yes
