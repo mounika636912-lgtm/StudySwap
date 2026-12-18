@@ -1,0 +1,35 @@
+﻿=== Day 11 After API Checks (2026-12-18 20:14:45) ===
+
+--- GET / ---
+HTTP/1.1 200 OK
+date: Fri, 18 Dec 2026 14:44:45 GMT
+server: uvicorn
+content-length: 93
+content-type: application/json
+vary: Origin
+x-request-id: 13542049
+
+{"service":"studyswap-api","version":"0.3.0","status":"ok","docs":"/docs","health":"/health"}
+
+--- GET /health (Origin: https://evil.example) ---
+HTTP/1.1 200 OK
+date: Fri, 18 Dec 2026 14:44:45 GMT
+server: uvicorn
+content-length: 75
+content-type: application/json
+access-control-expose-headers: X-Request-ID
+vary: Origin
+x-request-id: 88729260
+
+{"status":"ok","service":"studyswap-api","version":"0.3.0","database":"ok"}
+
+--- GET /bookings (unauthenticated) ---
+HTTP/1.1 401 Unauthorized
+date: Fri, 18 Dec 2026 14:44:47 GMT
+server: uvicorn
+content-length: 99
+content-type: application/json
+vary: Origin
+x-request-id: f78c717b
+
+{"detail":"Authentication required: provide X-Admin-Token header or filter by your student_email."}

@@ -7,6 +7,8 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
   <header class="topbar">
     <div class="container topbar-inner">
       <div>
@@ -20,16 +22,19 @@
     </div>
   </header>
 
-  <main class="container main-layout">
+  <main id="main-content" class="container main-layout" tabindex="-1">
     <!-- Global feedback banner (Success / Error) -->
-    <div id="feedback-banner" class="banner hidden" role="alert" aria-live="assertive"></div>
+    <div id="feedback-banner" class="banner hidden" role="alert" aria-live="assertive" tabindex="-1">
+      <span id="feedback-text"></span>
+      <button type="button" id="dismiss-banner-btn" class="banner-close" aria-label="Dismiss notification">&times;</button>
+    </div>
 
     <!-- Browse Sessions Section -->
     <section class="panel" aria-labelledby="sessions-heading">
       <div class="panel-header">
         <div>
           <h2 id="sessions-heading">Available Study Sessions</h2>
-          <p class="muted" id="session-count-text">Loading sessions...</p>
+          <p class="muted" id="session-count-text" aria-live="polite">Loading sessions...</p>
         </div>
 
         <form id="filter-form" class="filter-bar">
@@ -38,6 +43,7 @@
             id="search-input"
             placeholder="Search title or mentor..."
             aria-label="Search sessions by title or mentor"
+            autocomplete="off"
           />
           <select id="subject-filter" aria-label="Filter by subject">
             <option value="">All Subjects</option>
@@ -48,7 +54,7 @@
       </div>
 
       <!-- Loading State -->
-      <div id="sessions-loading" class="state-box hidden">
+      <div id="sessions-loading" class="state-box hidden" aria-live="polite">
         <div class="spinner" aria-hidden="true"></div>
         <p>Loading study sessions from server...</p>
       </div>
@@ -70,7 +76,11 @@
     </section>
 
     <!-- Booking Form Panel (shown when user clicks Book Seat) -->
-    <section id="booking-panel" class="panel booking-panel hidden" aria-labelledby="booking-form-heading">
+    <section
+      id="booking-panel"
+      class="panel booking-panel hidden"
+      aria-labelledby="booking-form-heading"
+    >
       <div class="panel-header">
         <div>
           <h2 id="booking-form-heading">Book a Seat</h2>
@@ -91,6 +101,8 @@
               placeholder="e.g., Ramana Kumar"
               required
               minlength="2"
+              maxlength="100"
+              autocomplete="name"
             />
           </div>
 
@@ -101,9 +113,16 @@
               id="student-email"
               placeholder="e.g., ramana@tnau.ac.in"
               required
+              maxlength="150"
+              autocomplete="email"
+              inputmode="email"
             />
           </div>
         </div>
+
+        <p class="form-hint">
+          A cancellation key is stored locally in this browser when you book so only you can cancel from here.
+        </p>
 
         <div id="booking-form-error" class="inline-error hidden" role="alert"></div>
 
@@ -114,28 +133,35 @@
       </form>
     </section>
 
-    <!-- Active Bookings Section -->
+    <!-- My Bookings Section -->
     <section class="panel" aria-labelledby="bookings-heading">
       <div class="panel-header">
         <div>
-          <h2 id="bookings-heading">Active Bookings</h2>
-          <p class="muted" id="booking-count-text">Loading bookings...</p>
+          <h2 id="bookings-heading">My Bookings</h2>
+          <p class="muted" id="booking-count-text" aria-live="polite">Enter your email to view bookings</p>
         </div>
 
-        <form id="booking-filter-form" class="filter-bar">
+        <form id="booking-filter-form" class="filter-bar" novalidate>
           <input
             type="email"
             id="booking-email-filter"
-            placeholder="Filter by student email..."
-            aria-label="Filter bookings by email"
+            placeholder="Enter your student email..."
+            aria-label="Lookup bookings by student email"
+            autocomplete="email"
+            inputmode="email"
           />
           <button type="submit" class="btn btn-secondary">Lookup</button>
-          <button type="button" id="clear-booking-filter-btn" class="btn btn-ghost">Show All</button>
+          <button type="button" id="clear-booking-filter-btn" class="btn btn-ghost">Clear</button>
         </form>
       </div>
 
+      <!-- Privacy Prompt State (no bare GET /bookings call) -->
+      <div id="bookings-prompt" class="state-box">
+        <p>For privacy, bookings are only shown for the student email you look up above. Emails are returned masked.</p>
+      </div>
+
       <!-- Loading State -->
-      <div id="bookings-loading" class="state-box hidden">
+      <div id="bookings-loading" class="state-box hidden" aria-live="polite">
         <div class="spinner" aria-hidden="true"></div>
         <p>Loading bookings...</p>
       </div>
@@ -148,7 +174,7 @@
 
       <!-- Empty State -->
       <div id="bookings-empty" class="state-box hidden">
-        <p>No active bookings yet. Book a study session above to see it here.</p>
+        <p>No active bookings found for this email. Book a study session above to see it here.</p>
       </div>
 
       <!-- Bookings List -->

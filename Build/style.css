@@ -17,10 +17,16 @@
   --radius: 10px;
 }
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
@@ -28,6 +34,26 @@ body {
   background-color: var(--bg);
   color: var(--text);
   line-height: 1.5;
+  overflow-x: hidden;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 8px;
+  z-index: 1000;
+  background: var(--primary);
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: 7px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.skip-link:focus-visible {
+  left: 12px;
+  outline: 3px solid #1e3a8a;
+  outline-offset: 2px;
 }
 
 .container {
@@ -66,6 +92,7 @@ body {
   display: flex;
   align-items: center;
   gap: 10px;
+  flex-wrap: wrap;
 }
 
 .main-layout {
@@ -75,11 +102,16 @@ body {
   padding-bottom: 48px;
 }
 
+.main-layout:focus {
+  outline: none;
+}
+
 .panel {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 20px;
+  min-width: 0;
 }
 
 .booking-panel {
@@ -110,30 +142,42 @@ body {
 
 input[type="text"],
 input[type="email"],
+input[type="password"],
 select {
+  min-height: 44px;
   padding: 8px 12px;
   border: 1px solid var(--border);
   border-radius: 7px;
-  font-size: 0.92rem;
+  font-size: 1rem;
   background: #fff;
   color: var(--text);
   min-width: 180px;
+  max-width: 100%;
 }
 
-input:focus,
-select:focus {
-  outline: 2px solid rgba(37, 99, 235, 0.25);
-  border-color: var(--primary);
+input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+.banner:focus-visible {
+  outline: 3px solid rgba(37, 99, 235, 0.65);
+  outline-offset: 2px;
 }
 
 .btn {
+  min-height: 44px;
   padding: 8px 14px;
   border-radius: 7px;
-  font-size: 0.9rem;
+  font-size: 0.92rem;
   font-weight: 600;
   cursor: pointer;
   border: 1px solid transparent;
   transition: background 0.15s ease, opacity 0.15s ease;
+  white-space: nowrap;
 }
 
 .btn:disabled {
@@ -163,6 +207,7 @@ select:focus {
 .btn-ghost {
   background: transparent;
   color: var(--muted);
+  border-color: transparent;
 }
 
 .btn-ghost:hover:not(:disabled) {
@@ -182,9 +227,9 @@ select:focus {
 
 .pill {
   display: inline-block;
-  padding: 4px 10px;
+  padding: 5px 11px;
   border-radius: 999px;
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   font-weight: 600;
 }
 
@@ -214,10 +259,15 @@ select:focus {
 }
 
 .banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
   padding: 12px 16px;
   border-radius: 8px;
   font-size: 0.94rem;
   font-weight: 500;
+  overflow-wrap: anywhere;
 }
 
 .banner-success {
@@ -232,9 +282,26 @@ select:focus {
   border: 1px solid var(--danger-border);
 }
 
+.banner-close {
+  background: transparent;
+  border: none;
+  color: inherit;
+  font-size: 1.4rem;
+  line-height: 1;
+  min-width: 40px;
+  min-height: 40px;
+  cursor: pointer;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+.banner-close:hover {
+  background: rgba(0, 0, 0, 0.06);
+}
+
 .sessions-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 16px;
 }
 
@@ -247,6 +314,7 @@ select:focus {
   justify-content: space-between;
   gap: 12px;
   background: #fcfdff;
+  min-width: 0;
 }
 
 .session-card-top {
@@ -254,6 +322,7 @@ select:focus {
   justify-content: space-between;
   align-items: center;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
 .subject-tag {
@@ -267,7 +336,8 @@ select:focus {
 
 .session-card h3 {
   font-size: 1.03rem;
-  margin-top: 6px;
+  margin-top: 8px;
+  overflow-wrap: anywhere;
 }
 
 .meta-list {
@@ -287,6 +357,8 @@ select:focus {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
   padding-top: 10px;
   border-top: 1px solid var(--border);
 }
@@ -312,6 +384,7 @@ select:focus {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  min-width: 0;
 }
 
 .field label {
@@ -319,46 +392,93 @@ select:focus {
   font-weight: 600;
 }
 
+.form-hint {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
 .form-actions {
   display: flex;
   gap: 10px;
+  flex-wrap: wrap;
 }
 
 .inline-error {
   color: var(--danger);
   background: var(--danger-bg);
   border: 1px solid var(--danger-border);
-  padding: 9px 12px;
+  padding: 10px 12px;
   border-radius: 7px;
   font-size: 0.88rem;
+  overflow-wrap: anywhere;
 }
 
 .bookings-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 
 .booking-row {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fcfdff;
+  min-width: 0;
+}
+
+.booking-row-main {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 14px;
   flex-wrap: wrap;
-  padding: 14px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: #fcfdff;
+}
+
+.booking-info {
+  min-width: 0;
+  flex: 1 1 240px;
 }
 
 .booking-info h3 {
   font-size: 0.98rem;
   margin-bottom: 3px;
+  overflow-wrap: anywhere;
 }
 
 .booking-meta {
   font-size: 0.86rem;
   color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.booking-token-note {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.booking-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.token-cancel-box {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border);
+}
+
+.token-cancel-box input {
+  flex: 1 1 200px;
 }
 
 .state-box {
@@ -371,6 +491,7 @@ select:focus {
   flex-direction: column;
   align-items: center;
   gap: 10px;
+  overflow-wrap: anywhere;
 }
 
 .state-error {
@@ -396,4 +517,54 @@ select:focus {
 
 .hidden {
   display: none !important;
+}
+
+@media (max-width: 640px) {
+  .container {
+    padding: 0 14px;
+  }
+
+  .topbar {
+    padding: 14px 0;
+    margin-bottom: 16px;
+  }
+
+  .panel {
+    padding: 16px;
+  }
+
+  .api-pill-wrap,
+  .filter-bar,
+  .form-actions,
+  .booking-actions,
+  .token-cancel-box {
+    width: 100%;
+  }
+
+  .filter-bar input,
+  .filter-bar select,
+  .filter-bar .btn,
+  .form-actions .btn,
+  .session-card-footer .btn,
+  .booking-actions .btn,
+  .token-cancel-box input,
+  .token-cancel-box .btn {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .sessions-grid,
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .booking-row-main {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .session-card-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
 }
