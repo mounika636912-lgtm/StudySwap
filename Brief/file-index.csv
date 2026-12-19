@@ -1,8 +1,39 @@
-﻿Bug ID,Cause,Fix,Regression test,Remaining risk
-BUG-01,"GET /bookings and DELETE /bookings/{id} have no authentication or ownership checks (exposes student names/emails and allows anyone to cancel)","Updated Build/main.py and Build/db.py: bare GET /bookings now requires X-Admin-Token or student_email filter (401/403); emails returned masked (t***@example.com); POST /bookings issues random cancel_token stored as SHA-256 hash; DELETE /bookings/{id} requires matching X-Cancel-Token or X-Admin-Token. Updated Build/app.js to use email lookup and localStorage cancel keys.","Verified unauthenticated GET /bookings returns HTTP 401 (Test/day11-after-api.txt); UI book/cancel flow with test@example.com checked manually.","Medium - prototype uses email-filter lookup and browser-stored cancel tokens instead of full user login/JWT accounts; cross-device cancel requires copying the token."
-BUG-02,"Wildcard CORS header (access-control-allow-origin: *) returned on API responses","Replaced allow_origins=['*'] in Build/main.py with explicit trusted origins (127.0.0.1 and localhost on ports 5500 and 8000), configurable via STUDYSWAP_ALLOWED_ORIGINS env var, with allow_credentials=False and explicit methods/headers.","Ran curl.exe -i -H 'Origin: https://evil.example' http://127.0.0.1:8000/health and confirmed access-control-allow-origin: * is absent (Test/day11-after-api.txt).","Low - update STUDYSWAP_ALLOWED_ORIGINS when deploying to a production frontend domain."
-BUG-03,"FastAPI routes omit OpenAPI responses={...} metadata for HTTP 404 and 409; Swagger UI /docs marks them Undocumented","Added OpenAPI responses={...} declarations for 401, 403, 404, 409, 422, and 503 across health, session, and booking endpoints in Build/main.py.","Inspected http://127.0.0.1:8000/docs and Build/main.py to confirm error status codes appear documented on booking and session endpoints.","Low - keep response metadata updated whenever endpoints or status codes change."
-BUG-04,"No root (/) route defined; http://127.0.0.1:8000/ returns {""detail"":""Not Found""}","Added GET / root route in Build/main.py returning service name, version (0.3.0), status, and links to /docs and /health.","Ran curl.exe -i http://127.0.0.1:8000/ and confirmed HTTP 200 status JSON with X-Request-ID header (Test/day11-after-api.txt).","Low - returns API info JSON; frontend is served separately on port 5500."
-BUG-05,"starter-brief.txt mock data (S1-S3, alias field) differs from live DB/API (integer IDs 1-5, student_name and student_email fields)","Standardized Build/db.py (SEED_SESSIONS) and Build/reset_db.py output to 5 sessions (IDs 1-5) and documented live schema vs supplied starter brief in RELEASE_NOTES.md. Masked email in API responses.","Ran py Build\reset_db.py and verified 5 sessions (IDs 1-5) in UI with masked email lookup.","Medium - supplied starter-brief.txt remains unchanged as original input; student_email is still collected for duplicate-check and lookup."
-BUG-06,"Duplicate worksheet-*.csv, evidence-log.csv, and file-index.csv copies exist in repo root (.\) alongside Brief/ copies","Backed up root worksheet-01.csv (2112 bytes) into Brief/worksheet-01.csv before verifying hashes of remaining root duplicates so Brief/ becomes the single canonical folder.","Compare SHA-256 hashes of root vs Brief/ copies and verify via git status before cleanup.","Low - remove only confirmed duplicate/blank root copies in Step 5."
-BUG-07,"Pre-existing booking id 6 appeared on Session 1 in T01/T07 even though CP3-06 recorded booking #6 as cancelled","Root cause found: Build/reset_db.py imported reset_db() from Build/db.py, which did not exist, leaving stale rows (#6 and #8) in studyswap.db. Implemented reset_db() with sequence reset in Build/db.py and updated Build/reset_db.py.","Ran py Build\reset_db.py and confirmed output 'Database reset to clean seed: 5 sessions (IDs 1-5), 0 bookings.' and clean UI load.","Low - run py Build\reset_db.py before taking baseline test evidence."
+﻿File or URL,Purpose,Open or run steps,Version,Access checked
+README.md,Canonical Day 14 setup architecture API simulated elements and demo guide,Open in VS Code Markdown preview or GitHub repo root,v0.5,Yes
+RELEASE_NOTES.md,Day 11 robustness security logging and accessibility release notes,Open in VS Code Markdown preview,v0.3,Yes
+requirements.txt,Pinned direct Python runtime dependencies (fastapi uvicorn pydantic),py -m pip install -r requirements.txt,v0.5,Yes
+.env.example,Documented optional environment variables for CORS and admin token,Copy values into shell env vars before starting Uvicorn,v0.5,Yes
+.gitignore,Excludes venv cache SQLite DB/WAL/SHM and .env from Git,Automatic with Git,v0.5,Yes
+Build/db.py,SQLite WAL schema creation seeded sessions and reset_db(),Imported by main.py and reset_db.py,v0.3,Yes
+Build/main.py,FastAPI v0.3.0 routes auth/CORS safe logging and OpenAPI metadata,cd Build; py -m uvicorn main:app --reload,v0.3,Yes
+Build/reset_db.py,Resets SQLite DB to 5 seeded sessions (IDs 1-5) and 0 bookings,py Build\reset_db.py,v0.3,Yes
+Build/index.html,Light-themed StudySwap UI for browse book lookup and cancel flows,cd Build; py -m http.server 5500 then open http://127.0.0.1:5500,v0.3,Yes
+Build/style.css,Responsive light-themed styles with focus outlines and mobile layout,Loaded automatically by Build/index.html,v0.3,Yes
+Build/app.js,Frontend fetch logic email lookup and localStorage cancel-token flow,Loaded automatically by Build/index.html,v0.3,Yes
+Research/entity-diagram.md,StudySwap entity and schema design notes,Open in VS Code Markdown preview,v0.1,Yes
+Test/test_api.py,Automated Day 14 clean-setup API auth CORS and book/cancel suite (14 checks),py Test\test_api.py (after reset_db.py and with Uvicorn running),v0.5,Pending Day 14 run
+Test/api-examples.md,Sample API request and response payloads (Day 2 baseline),Open in VS Code Markdown preview,v0.2,Yes
+Test/day11-after-api.txt,Captured Day 11 curl checks for / /health (CORS) and /bookings (401),Open in VS Code,v0.3,Yes
+Test/day14-api-tests.txt,Captured Day 14 automated clean-setup test output,Generated in Day 14 verification step,v0.5,Pending Day 14 run
+Test/health-check.png.jpeg,Day 1 health check screenshot proof,Open image file in Test folder,v0.1,Yes
+Test/test-results.png.jpeg,Day 1 automated test screenshot proof,Open image file in Test folder,v0.1,Yes
+Test/day2-api-tests.jpeg,Day 2 API quality check terminal proof,Open image file in Test folder,v0.2,Yes
+Test/ui-journey.png.jpeg,UI browse book and capacity update screenshot proof,Open image file in Test folder,v0.3,Yes
+Test/ui-journey.png (2).jpeg,Additional UI journey screenshot proof,Open image file in Test folder,v0.3,Yes
+Brief/starter-brief.txt,Supplied CareerSwami starter brief (original input unchanged),Open in VS Code,input,Yes
+Brief/sessions.csv,Supplied CareerSwami sample sessions CSV (original input unchanged),Open in VS Code or Excel,input,Yes
+Brief/student-guide.html,Supplied CareerSwami student guide,Open in browser,input,Yes
+Brief/student-workbook.docx,Supplied CareerSwami workbook (Checkpoint 1-6),Open in Word,input,Yes
+Brief/worksheet-01.csv,Checkpoint 1 scope and setup worksheet,Open in VS Code or Excel,v0.1,Yes
+Brief/worksheet-02.csv,API contract with routes validation and errors,Open in VS Code or Excel,v0.2,Yes
+Brief/worksheet-03.csv,Checkpoint 3 core user journey UI state and API mapping,Open in VS Code or Excel,v0.3,Yes
+Brief/worksheet-04.csv,Day 8 edge-case and API robustness test results (T01-T10),Open in VS Code or Excel,v0.4,Yes
+Brief/worksheet-05.csv,Day 11 bug security documentation and housekeeping log (BUG-01 to BUG-07),Open in VS Code or Excel,v0.3,Yes
+Brief/worksheet-06.csv,Day 14 reproducible setup seed/reset verification and troubleshooting guide,Open in VS Code or Excel,v0.5,Yes
+Brief/evidence-log.csv,Master requirement and test verification log,Open in VS Code or Excel,v0.5,Yes
+Brief/file-index.csv,Master index of project files URLs run commands and versions,Open in VS Code or Excel,v0.5,Yes
+Final/test-report.md,Consolidated Day 14 reproducible shipping test report,Generated after Day 14 test run,v0.5,Pending Day 14 run
+http://127.0.0.1:8000/docs,FastAPI interactive Swagger UI with documented error codes,Start Uvicorn in Build then open URL in browser,v0.3,Yes
+http://127.0.0.1:8000/health,Backend health check JSON endpoint,Start Uvicorn in Build then open URL in browser,v0.3,Yes
+http://127.0.0.1:5500,Local StudySwap frontend web UI,Start http.server 5500 in Build then open URL in browser,v0.3,Yes
+https://github.com/mounika636912-lgtm/StudySwap,Public GitHub source repository,Open URL in browser,v0.5,Yes
